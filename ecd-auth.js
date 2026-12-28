@@ -26,7 +26,7 @@ const LS = {
 export const OWNER_EMAIL = 'eduardoduartecostaduarte@gmail.com';
 const OWNER_WHATS = '5511934969956';
 // Chave pública de aprovação (Ed25519). A frase secreta que gera a chave privada fica só com o dono.
-const APPROVAL_PUB = 'Rlx2yWoqXtPdUZibBNB-sFBUWaWHwqtkmKuuEJK71Wk';
+const APPROVAL_PUB = '369mCVmKS0vWkgCDIWsBulfXTwfrvdVMb61dPOVgRHU';
 const NOTIFY_URL = `https://formsubmit.co/ajax/${OWNER_EMAIL}`;
 export const DEMO_EMAIL = 'demo@ecdtecnologia.com.br';
 
