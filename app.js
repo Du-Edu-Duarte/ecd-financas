@@ -113,7 +113,7 @@ document.addEventListener('change', e => {
   e.stopImmediatePropagation();
   const opt = sel.selectedOptions[0]; const kind = opt.dataset.kind, tipo = opt.dataset.tipo;
   const box = document.createElement('div'); box.className = 'addrow';
-  box.innerHTML = `<input placeholder="${ADD_LABEL[kind]}" maxlength="60"><button type="button" class="btn sm primary">Adicionar</button><button type="button" class="link sm" title="Cancelar">✕</button>`;
+  box.innerHTML = `<input placeholder="${ADD_LABEL[kind]}" maxlength="60"><button type="button" class="btn sm primary">Adicionar</button><button type="button" class="link sm" title="Cancelar" aria-label="Cancelar">✕</button>`;
   sel.hidden = true; sel.after(box); const inp = box.querySelector('input'); inp.focus();
   const close = v => { box.remove(); sel.hidden = false; sel.value = v ?? sel.dataset.prev ?? sel.querySelector('option[selected]')?.value ?? ''; if (sel.selectedIndex < 0 || sel.value === '__new') sel.selectedIndex = 0; if (v) sel.dispatchEvent(new Event('change', { bubbles: true })); };
   const ok = () => {
@@ -281,7 +281,7 @@ function Lancamentos() {
     <td class="hide-m mut sm">${fmtD(l.venc)}${l.pago ? `<div>pago ${fmtD(l.pago.data)}${l.pago.por ? ' · ' + esc(l.pago.por) : ''}</div>` : ''}</td>
     <td style="text-align:right" class="amt ${l.tipo === 'entrada' ? 'pos' : ''}">${l.tipo === 'entrada' ? '+' : '−'} ${money(valorReal(l))}${l.pago && l.pago.valor !== l.valor ? `<div class="mut sm" style="font-weight:500">previsto ${money(l.valor)}</div>` : ''}</td>
     <td>${l.cartao ? '<span class="chip">na fatura</span>' : stBtn(l)}</td>
-    <td style="text-align:right;white-space:nowrap">${l.anexo ? `<button class="iconbtn" data-ax="${l.id}" title="Ver comprovante">${ic('paperclip')}</button>` : ''}<button class="iconbtn" title="Editar">${ic('pencil')}</button></td></tr>`).join('')}
+    <td style="text-align:right;white-space:nowrap">${l.anexo ? `<button class="iconbtn" data-ax="${l.id}" title="Ver comprovante" aria-label="Ver comprovante">${ic('paperclip')}</button>` : ''}<button class="iconbtn" title="Editar" aria-label="Editar">${ic('pencil')}</button></td></tr>`).join('')}
   </tbody></table>` : '<div class="empty">Nenhum lançamento com esses filtros.</div>'}</div>`;
   bindMonth(Lancamentos); bindPay();
   const qq = $('#q'); qq.oninput = () => { LF.q = qq.value; clearTimeout(qq._t); qq._t = setTimeout(() => { Lancamentos(); const n = $('#q'); n.focus(); n.setSelectionRange(n.value.length, n.value.length); }, 220); };
@@ -404,19 +404,19 @@ function Importar() {
 }
 /* ---------------- ajustes ---------------- */
 function Ajustes() {
-  const tagList = (arr, key, extra = () => '') => `<div class="row" style="gap:8px">${arr.map(x => `<span class="tagx">${esc(x.nome)}${extra(x)}<button data-rm="${key}:${x.id}">✕</button></span>`).join('')}</div>`;
+  const tagList = (arr, key, extra = () => '') => `<div class="row" style="gap:8px">${arr.map(x => `<span class="tagx">${esc(x.nome)}${extra(x)}<button data-rm="${key}:${x.id}" title="Remover ${esc(x.nome)}" aria-label="Remover ${esc(x.nome)}">✕</button></span>`).join('')}</div>`;
   view().innerHTML = `<div class="head"><div><div class="eyebrow">Ajustes</div><h1>Ajustes</h1></div>${me()?.role === 'admin' ? '<a class="btn" href="#/config">Usuários, cadastro e convites →</a>' : ''}</div>
   <div class="g2"><div class="grid">
     <div class="card pad grid"><h2>Geral</h2><div class="formgrid"><label class="f">Nome<input id="aN" value="${esc(S.nome)}"></label><label class="f">Modo<select id="aM"><option value="empresa" ${empresa() ? 'selected' : ''}>Empresa (clientes, fornecedores e centro de custo)</option><option value="pessoal" ${!empresa() ? 'selected' : ''}>Pessoal / família</option></select></label>
       <label class="f">Saldo inicial (R$)<input id="aS" value="${String(S.saldoInicial.valor.toFixed(2)).replace('.', ',')}"></label><label class="f">A partir de<input id="aD" type="date" value="${S.saldoInicial.data}"></label></div><p class="hint" style="margin:0">Todas as pessoas com acesso veem e lançam no mesmo caixa. Cada lançamento mostra quem fez.</p></div>
     <div class="card pad grid"><h2>Categorias e limites</h2><p class="hint" style="margin:-6px 0 0">Coloque um limite mensal nas despesas para receber o aviso de 80%.</p>
-      <table class="items"><thead><tr><th>Categoria</th><th>Tipo</th><th>Limite por mês</th><th></th></tr></thead><tbody>${S.categorias.map(c => `<tr><td><input data-cn="${c.id}" value="${esc(c.nome)}"></td><td class="sm">${c.tipo === 'entrada' ? 'Entrada' : 'Saída'}</td><td>${c.tipo === 'saida' ? `<input data-cl="${c.id}" value="${c.limite ? String(c.limite).replace('.', ',') : ''}" placeholder="sem limite">` : ''}</td><td><button class="link" data-rm="categorias:${c.id}">✕</button></td></tr>`).join('')}</tbody></table>
+      <table class="items"><thead><tr><th>Categoria</th><th>Tipo</th><th>Limite por mês</th><th></th></tr></thead><tbody>${S.categorias.map(c => `<tr><td><input data-cn="${c.id}" value="${esc(c.nome)}"></td><td class="sm">${c.tipo === 'entrada' ? 'Entrada' : 'Saída'}</td><td>${c.tipo === 'saida' ? `<input data-cl="${c.id}" value="${c.limite ? String(c.limite).replace('.', ',') : ''}" placeholder="sem limite">` : ''}</td><td><button class="link" data-rm="categorias:${c.id}" title="Remover a categoria ${esc(c.nome)}" aria-label="Remover a categoria ${esc(c.nome)}">✕</button></td></tr>`).join('')}</tbody></table>
       <form id="fCat" class="row"><input class="search" name="n" placeholder="Nova categoria" required><select class="sel" name="t"><option value="saida">Saída</option><option value="entrada">Entrada</option></select><button class="btn sm">+ Adicionar</button></form></div>
   </div><div class="grid">
     <div class="card pad grid"><h2>Relatório do fim do mês</h2><p class="hint" style="margin:-6px 0 0">No último dia do mês, e na primeira vez que você abrir o sistema no mês seguinte, o relatório do mês aparece pronto para enviar por WhatsApp, e-mail ou baixar em PDF.</p><label style="display:flex;gap:10px;align-items:center;font-weight:600"><input type="checkbox" id="aFech" ${fech().auto !== false ? 'checked' : ''}> Preparar o relatório todo fim de mês</label>${Object.keys(fech().enviados).length ? `<div class="due">${Object.entries(fech().enviados).sort((a, b) => b[0].localeCompare(a[0])).slice(0, 6).map(([ym, dt]) => `<div class="row between" style="padding:8px 0;border-bottom:1px solid var(--line)"><span><b>${monthName(ym)}</b><br><small class="mut">enviado em ${fmtD(dt)}</small></span><button class="btn sm" data-fm="${ym}">Enviar de novo</button></div>`).join('')}</div>` : ''}</div>
     <div class="card pad grid"><h2>${S.real ? 'Recomeçar' : 'Usar com o meu dinheiro'}</h2><p class="hint" style="margin:-6px 0 0">${S.real ? 'Apaga todos os lançamentos, cartões e metas deste aparelho e começa de novo.' : 'Apaga os dados de exemplo e começa do zero com categorias pessoais.'}</p><button class="btn ${S.real ? '' : 'primary'}" id="aZero" style="justify-self:start">${S.real ? 'Apagar tudo e recomeçar' : 'Começar do zero'}</button></div>
     <div class="card pad grid"><h2>Regras de categoria</h2><p class="hint" style="margin:-6px 0 0">Quando a descrição tiver o texto, a categoria é escolhida sozinha (no lançamento e na importação do extrato).</p>
-      ${S.regras.map((r, k) => `<div class="row between sm"><span>Contém <b>“${esc(r.contem)}”</b> → ${esc(cat(r.categoria).nome)}</span><button class="link" data-rr="${k}">✕</button></div>`).join('')}
+      ${S.regras.map((r, k) => `<div class="row between sm"><span>Contém <b>“${esc(r.contem)}”</b> → ${esc(cat(r.categoria).nome)}</span><button class="link" data-rr="${k}" title="Remover esta regra" aria-label="Remover a regra ${esc(r.contem)}">✕</button></div>`).join('')}
       <form id="fRg" class="row"><input class="search" name="c" placeholder="Texto (ex.: uber)" required style="min-width:120px"><select class="sel" name="k">${S.categorias.map(c => `<option value="${c.id}">${esc(c.nome)}</option>`).join('')}</select><button class="btn sm">+ Regra</button></form></div>
     ${empresa() ? `<div class="card pad grid"><h2>Clientes e fornecedores</h2>${tagList(S.contatos, 'contatos', x => ` <span class="mut sm">${x.tipo}</span>`)}<form id="fK" class="row"><input class="search" name="n" placeholder="Nome" required><select class="sel" name="t"><option value="cliente">cliente</option><option value="fornecedor">fornecedor</option></select><button class="btn sm">+</button></form></div>
     <div class="card pad grid"><h2>Centros de custo</h2>${tagList(S.centros, 'centros')}<form id="fCc" class="row"><input class="search" name="n" placeholder="Ex.: Obra Centro, Administrativo" required><button class="btn sm">+</button></form></div>` : ''}
@@ -426,11 +426,20 @@ function Ajustes() {
   $('#aZero').onclick = async () => { if (!(await confirmBox(S.real ? 'Apagar tudo?' : 'Começar do zero?', S.real ? 'Todos os seus lançamentos, cartões e metas deste aparelho serão apagados. Não dá para desfazer.' : 'Os dados de exemplo serão apagados e você começa com categorias pessoais.', S.real ? 'Apagar tudo' : 'Começar do zero'))) return; await startBlank(); toast('Tudo pronto para começar'); };
   $('#aN').onchange = e => { S.nome = e.target.value; save(); }; $('#aM').onchange = e => { S.modo = e.target.value; save(); Ajustes(); toast(empresa() ? 'Modo empresa' : 'Modo pessoal'); };
   $('#aS').onchange = e => { S.saldoInicial.valor = parseMoney(e.target.value); save(); }; $('#aD').onchange = e => { S.saldoInicial.data = e.target.value; save(); };
-  $$('[data-cn]').forEach(i => i.onchange = () => { S.categorias.find(c => c.id === i.dataset.cn).nome = i.value; save(); });
+  $$('[data-cn]').forEach(i => i.onchange = () => { const c = S.categorias.find(c => c.id === i.dataset.cn); const nome = i.value.trim(); if (!nome) { i.value = c.nome; return toast('A categoria precisa de um nome'); } c.nome = nome; save(); });
   $$('[data-cl]').forEach(i => i.onchange = () => { S.categorias.find(c => c.id === i.dataset.cl).limite = parseMoney(i.value) || 0; save(); toast('Limite salvo'); });
-  $$('[data-rm]').forEach(b => b.onclick = () => { const [k, id] = b.dataset.rm.split(':'); S[k] = S[k].filter(x => x.id !== id); save(); Ajustes(); });
+  // remover pede confirmação e avisa quantos lançamentos e contas fixas usam o item (eles não são apagados)
+  const CAMPO = { categorias: 'categoria', contatos: 'contato', centros: 'centro' };
+  $$('[data-rm]').forEach(b => b.onclick = async () => {
+    const [k, id] = b.dataset.rm.split(':'); const item = S[k].find(x => x.id === id); if (!item) return;
+    const usos = [...S.lancamentos, ...(S.recorrentes || [])].filter(x => x[CAMPO[k]] === id).length;
+    const fica = k === 'categorias' ? 'ficam como “Sem categoria”' : 'ficam sem essa informação';
+    const txt = usos ? `${usos} ${usos === 1 ? 'lançamento ou conta fixa usa' : 'lançamentos ou contas fixas usam'} “${item.nome}”. Eles não são apagados: só ${fica}.` : `“${item.nome}” não é usado em nenhum lançamento.`;
+    if (!(await confirmBox('Remover?', txt, 'Remover'))) return;
+    S[k] = S[k].filter(x => x.id !== id); save(); Ajustes(); toast(`“${item.nome}” removido`);
+  });
   $$('[data-rr]').forEach(b => b.onclick = () => { S.regras.splice(+b.dataset.rr, 1); save(); Ajustes(); });
-  $('#fCat').onsubmit = e => { e.preventDefault(); S.categorias.push({ id: uid(), nome: e.target.n.value, tipo: e.target.t.value }); save(); Ajustes(); };
+  $('#fCat').onsubmit = e => { e.preventDefault(); const nome = e.target.n.value.trim(); if (!nome) return toast('Digite o nome da categoria'); S.categorias.push({ id: uid(), nome, tipo: e.target.t.value }); save(); Ajustes(); };
   $('#fRg').onsubmit = e => { e.preventDefault(); S.regras.push({ contem: e.target.c.value.trim(), categoria: e.target.k.value }); save(); Ajustes(); };
   const fk = $('#fK'); if (fk) fk.onsubmit = e => { e.preventDefault(); S.contatos.push({ id: uid(), nome: e.target.n.value, tipo: e.target.t.value }); save(); Ajustes(); };
   const fc = $('#fCc'); if (fc) fc.onsubmit = e => { e.preventDefault(); S.centros.push({ id: uid(), nome: e.target.n.value }); save(); Ajustes(); };
@@ -618,7 +627,7 @@ async function route() {
   if (!guard(h[0], ['comecar'])) return;
   const logged = !!me(); document.body.classList.toggle('noside', !logged || AUTH_ROUTES.includes(h[0])); demoBar();
   $$('#sideNav a').forEach(a => a.classList.toggle('on', a.dataset.r === h[0])); $('#modal').hidden = true; window.scrollTo(0, 0);
-  try { if (authRoute(h[0])) return; (ROUTES[h[0]] || Visao)(); if (takeWelcome() && !S.real) welcomeModal(); else if (h[0] !== 'comecar') checkFechamento(); } catch (e) { console.error(e); view().innerHTML = `<div class="card pad"><h2>Algo deu errado</h2><p class="mut">${esc(e.message || e)}</p></div>`; }
+  try { if (authRoute(h[0])) return; if (!S) return; /* dados ainda carregando: a tela abre sozinha quando terminar */ (ROUTES[h[0]] || Visao)(); if (takeWelcome() && !S.real) welcomeModal(); else if (h[0] !== 'comecar') checkFechamento(); } catch (e) { console.error(e); view().innerHTML = `<div class="card pad"><h2>Algo deu errado</h2><p class="mut">${esc(e.message || e)}</p></div>`; }
 }
 const NAV = [['', 'Visão geral', 'home'], ['lancamentos', 'Lançamentos', 'arrows'], ['fixas', 'Contas fixas', 'repeat'], ['cartoes', 'Cartões', 'card'], ['metas', 'Metas', 'target'], ['relatorios', 'Relatórios', 'file'], ['importar', 'Importar extrato', 'upload'], ['ajustes', 'Ajustes', 'sliders'], ['comecar', 'Como usar', 'book']];
 $('#sideNav').innerHTML = NAV.map(([r, l, i]) => `<a href="#/${r}" data-r="${r}">${ic(i)}<span>${l}</span></a>`).join('');
